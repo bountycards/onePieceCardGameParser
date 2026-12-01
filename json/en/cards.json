@@ -10170,7 +10170,7 @@
       "East Blue",
       "Buggy Pirates"
     ],
-    "effects": "This Character cannot be K.O.'d in battle by <Slash> attribute cards.",
+    "effects": "This Character cannot be K.O.'d in battle by &lt;Slash&gt; attribute cards.",
     "card_effects": [
       "-"
     ],
@@ -15144,7 +15144,7 @@
     "types": [
       "East Blue"
     ],
-    "effects": "[On Play] Up to 1 of your <Slash> attribute Characters gains +3000 power during this turn. Then, trash 1 card from the top of your deck.",
+    "effects": "[On Play] Up to 1 of your &lt;Slash&gt; attribute Characters gains +3000 power during this turn. Then, trash 1 card from the top of your deck.",
     "card_effects": [
       "[On Play]"
     ],
@@ -23461,7 +23461,7 @@
     "types": [
       "Frost Moon Village"
     ],
-    "effects": "[On Play] Set up to 1 of your <Slash> attribute Characters with a cost of 4 or less as active. Then, you cannot attack a Leader during this turn.",
+    "effects": "[On Play] Set up to 1 of your &lt;Slash&gt; attribute Characters with a cost of 4 or less as active. Then, you cannot attack a Leader during this turn.",
     "card_effects": [
       "[On Play]"
     ],
@@ -50076,6 +50076,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "-LEGACY OF THE MASTER- [OP-12]",
@@ -50106,6 +50107,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "-LEGACY OF THE MASTER- [OP-12]",
@@ -58922,7 +58924,8 @@
     ],
     "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] Draw a card for each of your {Neptunian} type Characters. Then, trash the same number of cards from your hand.<br>",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "-THE AZURE SEA’S SEVEN- [OP-14-EB04]",
     "image_name": "EB04-011"
@@ -59426,7 +59429,8 @@
     ],
     "effects": "[Activate: Main] You may rest this Character and trash 1 card from your hand: Up to 1 of your {Alabasta} type Characters gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
-      "[Activate: Main]"
+      "[Activate: Main]",
+      "[Unblockable]"
     ],
     "card_sets": "-THE AZURE SEA’S SEVEN- [OP-14-EB04]",
     "image_name": "EB04-024"
@@ -65045,7 +65049,8 @@
     "card_effects": [
       "[Activate: Main]",
       "[On Play]",
-      "[Once Per Turn]"
+      "[Once Per Turn]",
+      "[Rush: Character]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "EB04-007"
@@ -65076,7 +65081,8 @@
     "card_effects": [
       "[Activate: Main]",
       "[On Play]",
-      "[Once Per Turn]"
+      "[Once Per Turn]",
+      "[Rush: Character]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "EB04-007_p1"
@@ -67822,7 +67828,8 @@
     "effects": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)<br>[On Play] Up to 1 of your Characters gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
       "[Blocker]",
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "OP15-047"
@@ -67852,7 +67859,8 @@
     "effects": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)<br>[On Play] Up to 1 of your Characters gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
       "[Blocker]",
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "OP15-047_p1"
@@ -68645,7 +68653,8 @@
     ],
     "effects": "All of your [Shura] cards and this Character gain [Unblockable].<br>(This card cannot be blocked.)<br>[Opponent's Turn] All of your [Shura] cards' base power and this Character's base power become 6000.",
     "card_effects": [
-      "[Opponent's Turn]"
+      "[Opponent's Turn]",
+      "[Unblockable]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "OP15-070"
@@ -69419,7 +69428,8 @@
     ],
     "effects": "[Activate: Main] You may trash this Character: If you have 15 or more cards in your trash, up to 1 of your [Monkey.D.Luffy] Characters gains [Rush: Character] and the &lt;Slash&gt; attribute during this turn.",
     "card_effects": [
-      "[Activate: Main]"
+      "[Activate: Main]",
+      "[Rush: Character]"
     ],
     "card_sets": "-ADVENTURE ON KAMI'S ISLAND- [OP-15-EB04]",
     "image_name": "OP15-093"
@@ -71817,7 +71827,8 @@
     ],
     "effects": "[Unblockable] (This card cannot be blocked.)<br>[On Play] Up to 1 of your opponent's Characters other than [Monkey.D.Luffy] cannot be rested until the end of your opponent's next End Phase.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-032"
@@ -71847,7 +71858,8 @@
     ],
     "effects": "[Unblockable] (This card cannot be blocked.)<br>[On Play] Up to 1 of your opponent's Characters other than [Monkey.D.Luffy] cannot be rested until the end of your opponent's next End Phase.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-032_p1"
@@ -71876,7 +71888,7 @@
     ],
     "effects": "If this Character would be K.O.'d, you may rest 2 of your cards instead.<br>[Unblockable] (This card cannot be blocked.)",
     "card_effects": [
-      "-"
+      "[Unblockable]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-033"
@@ -74007,7 +74019,8 @@
     ],
     "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] Draw 2 cards and trash 2 cards from your hand. Then, give up to 1 of your opponent's Characters −4 cost during this turn.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-089"
@@ -74184,7 +74197,8 @@
     ],
     "effects": "[On Play] Up to 1 of your black {Land of Wano} type Characters gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-095"
@@ -74212,7 +74226,8 @@
     ],
     "effects": "[Unblockable] (This card cannot be blocked.)<br>[On K.O.] Play up to 1 [Yamato] with a cost of 6 or less from your trash.",
     "card_effects": [
-      "[On K.O.]"
+      "[On K.O.]",
+      "[Unblockable]"
     ],
     "card_sets": "-THE TIME OF BATTLE- [OP-16]",
     "image_name": "OP16-096"
@@ -75096,7 +75111,8 @@
     "card_effects": [
       "[Activate: Main]",
       "[On Play]",
-      "[Once Per Turn]"
+      "[Once Per Turn]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "EB04-007_p2"
@@ -75360,7 +75376,8 @@
     ],
     "effects": "[Rush: Character]<br>[On Play] If your Leader is [Edward.Newgate] or has the {Land of Wano} type, give up to 1 of your opponent's rested Characters −6000 power during this turn.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-003"
@@ -76264,7 +76281,8 @@
     ],
     "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] If your Leader has the {Red-Haired Pirates} type, draw 1 card and rest up to 2 of your opponent's Characters.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-027"
@@ -76292,7 +76310,8 @@
     ],
     "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] If your Leader has the {Red-Haired Pirates} type, draw 1 card and rest up to 2 of your opponent's Characters.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-027_p1"
@@ -77079,6 +77098,7 @@
     "card_effects": [
       "[On Your Opponent's Attack]",
       "[Once Per Turn]",
+      "[Rush: Character]",
       "[When Attacking]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
@@ -77109,6 +77129,7 @@
     "card_effects": [
       "[On Your Opponent's Attack]",
       "[Once Per Turn]",
+      "[Rush: Character]",
       "[When Attacking]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
@@ -77373,7 +77394,8 @@
     "effects": "[Main] You may rest 1 of your DON!! cards: Up to 1 of your [Rocks.D.Xebec] gains [Unblockable] during this turn.<br>[Counter] Up to 1 of your Leader with a type including \"Rocks Pirates\" or up to 1 of your Character with a type including \"Rocks Pirates\" gains +2000 power during this battle.",
     "card_effects": [
       "[Counter]",
-      "[Main]"
+      "[Main]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-055"
@@ -77971,7 +77993,8 @@
     ],
     "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] DON!! −1: If your Leader has the {Animal Kingdom Pirates} type, give up to 1 of your opponent's Characters −2000 power during this turn.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-069"
@@ -78534,7 +78557,8 @@
     ],
     "effects": "[On Play] If there is a Character with a cost of 12 or more, up to 1 of your Characters gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-084"
@@ -79696,7 +79720,8 @@
     "effects": "[Main] Your [Charlotte Linlin] Leader gains [Unblockable] during this turn.<br>[Counter] Up to 1 of your [Charlotte Linlin] gains +4000 power during this battle.",
     "card_effects": [
       "[Counter]",
-      "[Main]"
+      "[Main]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE WORLD’S STRONGEST WARRIORS- [OP-17]",
     "image_name": "OP17-115"
@@ -80340,7 +80365,8 @@
     "effects": "Apply each of the following effects based on this Character's power:<br>• If it has 5000 power or more, this Character gains [Rush].<br>• If it has 6000 power or more, this Character gains [Banish].<br>• If it has 7000 power or more, this Character gains [Unblockable].",
     "card_effects": [
       "[Banish]",
-      "[Rush]"
+      "[Rush]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-004"
@@ -80370,7 +80396,8 @@
     "effects": "Apply each of the following effects based on this Character's power:<br>• If it has 5000 power or more, this Character gains [Rush].<br>• If it has 6000 power or more, this Character gains [Banish].<br>• If it has 7000 power or more, this Character gains [Unblockable].",
     "card_effects": [
       "[Banish]",
-      "[Rush]"
+      "[Rush]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-004_p1"
@@ -80962,6 +80989,7 @@
     ],
     "effects": "[DON!! x3] [When Attacking] [Once Per Turn] You may set this Leader as active. If you do, this Leader will not become active in your next Refresh Phase.",
     "card_effects": [
+      "[DON!! x3]",
       "[Once Per Turn]",
       "[When Attacking]"
     ],
@@ -80992,6 +81020,7 @@
     ],
     "effects": "[DON!! x3] [When Attacking] [Once Per Turn] You may set this Leader as active. If you do, this Leader will not become active in your next Refresh Phase.",
     "card_effects": [
+      "[DON!! x3]",
       "[Once Per Turn]",
       "[When Attacking]"
     ],
@@ -81915,7 +81944,8 @@
     ],
     "effects": "[On Play] Your Leader with the {Cross Guild} type or a type including \"Baroque Works\" gains [Unblockable] during this turn.<br>(This card cannot be blocked.)",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-047"
@@ -83041,7 +83071,8 @@
     "effects": "[On Play] Draw 1 card, then add up to 1 DON!! card as rested from your DON!! deck.<br>[Activate: Main] You may rest this Stage: Up to 1 of your {Straw Hat Crew} type Characters gains [Rush: Character] during this turn.",
     "card_effects": [
       "[Activate: Main]",
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-077"
@@ -83402,7 +83433,8 @@
     "card_effects": [
       "[Activate: Main]",
       "[Banish]",
-      "[Rush]"
+      "[Rush]",
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-085"
@@ -83905,7 +83937,7 @@
     ],
     "effects": "[Unblockable] (This card cannot be blocked.)",
     "card_effects": [
-      "-"
+      "[Unblockable]"
     ],
     "card_sets": "BOOSTER PACK -THE DOMINANCE OF GOD- [OP-18]",
     "image_name": "OP18-098"
@@ -99950,6 +99982,7 @@
     "card_effects": [
       "[Activate: Main]",
       "[Once Per Turn]",
+      "[Rush: Character]",
       "[Trigger]"
     ],
     "card_sets": "-Egghead- [ST-29]",
@@ -99981,6 +100014,7 @@
     "card_effects": [
       "[Activate: Main]",
       "[Once Per Turn]",
+      "[Rush: Character]",
       "[Trigger]"
     ],
     "card_sets": "-Egghead- [ST-29]",
@@ -100042,7 +100076,8 @@
     "effects": "[Main] Your [Monkey.D.Luffy] Leader gains [Unblockable] during this turn.<br>(This card cannot be blocked.)<br>[Counter] Your Leader gains +3000 power during this battle.",
     "card_effects": [
       "[Counter]",
-      "[Main]"
+      "[Main]",
+      "[Unblockable]"
     ],
     "card_sets": "-Egghead- [ST-29]",
     "image_name": "ST29-016"
@@ -101576,6 +101611,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "STARTER DECK -GREEN Roronoa Zoro- [ST-32]",
@@ -101662,7 +101698,7 @@
       "East Blue",
       "Frost Moon Village"
     ],
-    "effects": "If your <Slash> attribute Character with a cost of 5 or less other than this Character would be K.O.'d by your opponent's effect, you may rest this Character instead.<br>[Blocker]",
+    "effects": "If your &lt;Slash&gt; attribute Character with a cost of 5 or less other than this Character would be K.O.'d by your opponent's effect, you may rest this Character instead.<br>[Blocker]",
     "card_effects": [
       "[Blocker]"
     ],
@@ -101691,7 +101727,7 @@
       "Land of Wano",
       "Kouzuki Clan"
     ],
-    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 <Slash> attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 &lt;Slash&gt; attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "card_effects": [
       "[Activate: Main]"
     ],
@@ -101838,7 +101874,7 @@
       "Land of Wano",
       "The Akazaya Nine"
     ],
-    "effects": "[On Play] You may rest your <Slash> attribute Leader or 1 of your DON!! cards: Draw 2 cards and trash 1 card from your hand.",
+    "effects": "[On Play] You may rest your &lt;Slash&gt; attribute Leader or 1 of your DON!! cards: Draw 2 cards and trash 1 card from your hand.",
     "card_effects": [
       "[On Play]"
     ],
@@ -101896,7 +101932,7 @@
       "Muggy Kingdom",
       "The Seven Warlords of the Sea"
     ],
-    "effects": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand.<br>[On Play] If your Leader has the <Slash> attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the <Slash> attribute from your hand.",
+    "effects": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand.<br>[On Play] If your Leader has the &lt;Slash&gt; attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the &lt;Slash&gt; attribute from your hand.",
     "card_effects": [
       "[On Play]",
       "[Your Turn]"
@@ -101925,9 +101961,10 @@
     "types": [
       "Former Roger Pirates"
     ],
-    "effects": "If your Leader has the <Slash> attribute, this Character gains [Rush: Character].<br>(This card can attack Characters on the turn in which it is played.)<br>[On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
+    "effects": "If your Leader has the &lt;Slash&gt; attribute, this Character gains [Rush: Character].<br>(This card can attack Characters on the turn in which it is played.)<br>[On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "STARTER DECK -GREEN Roronoa Zoro- [ST-32]",
     "image_name": "ST32-004"
@@ -101954,9 +101991,10 @@
       "Supernovas",
       "Straw Hat Crew"
     ],
-    "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] If your Leader has the <Slash> attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
+    "effects": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)<br>[On Play] If your Leader has the &lt;Slash&gt; attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
     "card_effects": [
-      "[On Play]"
+      "[On Play]",
+      "[Rush: Character]"
     ],
     "card_sets": "STARTER DECK -GREEN Roronoa Zoro- [ST-32]",
     "image_name": "ST32-005"
@@ -140756,6 +140794,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "Treasure Cup November 2025~",
@@ -140786,6 +140825,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "Learn Together Deck Set",
@@ -140816,6 +140856,7 @@
     "effects": "[DON!! x3] [Activate: Main] [Once Per Turn] If this Leader battles your opponent's Character during this turn, set this Leader as active. Then, this Leader cannot attack your opponent's Characters with a base cost of 7 or less during this turn.",
     "card_effects": [
       "[Activate: Main]",
+      "[DON!! x3]",
       "[Once Per Turn]"
     ],
     "card_sets": "Official Playmat Limited Edition Vol.4",
@@ -140872,7 +140913,7 @@
       "Land of Wano",
       "Kouzuki Clan"
     ],
-    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 <Slash> attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 &lt;Slash&gt; attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "card_effects": [
       "[Activate: Main]"
     ],
@@ -140901,7 +140942,7 @@
       "Land of Wano",
       "Kouzuki Clan"
     ],
-    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 <Slash> attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effects": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: If your Leader is [Roronoa Zoro], look at 5 cards from the top of your deck; reveal up to 1 &lt;Slash&gt; attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "card_effects": [
       "[Activate: Main]"
     ],
@@ -140959,7 +141000,7 @@
       "Muggy Kingdom",
       "Thriller Bark Pirates"
     ],
-    "effects": "[On Play] If your Leader has the <Slash> attribute, look at 5 cards from the top of your deck; reveal up to 1 <Slash> attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effects": "[On Play] If your Leader has the &lt;Slash&gt; attribute, look at 5 cards from the top of your deck; reveal up to 1 &lt;Slash&gt; attribute card or green Event and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "card_effects": [
       "[On Play]"
     ],
@@ -144082,7 +144123,7 @@
     "types": [
       "The Seven Warlords of the Sea"
     ],
-    "effects": "[DON!! x1] This Character cannot be K.O.'d in battle by <Slash> attribute cards.",
+    "effects": "[DON!! x1] This Character cannot be K.O.'d in battle by &lt;Slash&gt; attribute cards.",
     "card_effects": [
       "[DON!! x1]"
     ],
