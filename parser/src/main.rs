@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use scraper::{Html, Selector, ElementRef};
-use std::{fs, collections::HashSet, thread, time::Duration, cmp::Ordering};
+use std::{fs, collections::{HashMap, HashSet}, sync::LazyLock, thread, time::Duration, cmp::Ordering};
 use reqwest::Client;
+use regex::Regex;
 use serde_json::json;
 use html_escape::decode_html_entities;
 
@@ -11,6 +12,9 @@ enum CardType {
     STAGE,
     EVENT,
     CHARACTER,
+    // A type the parser doesn't know yet, kept as the site writes it
+    #[serde(untagged)]
+    Other(String),
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, Hash, Ord, PartialOrd)]
@@ -33,6 +37,9 @@ enum Rarity {
     Promo,
     #[serde(rename = "TR")]
     TreasureRare,
+    // A rarity the parser doesn't know yet, kept as the site writes it
+    #[serde(untagged)]
+    Other(String),
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -156,19 +163,16 @@ struct SetInfo {
     set_number: i32,
 }
 
+// The first set code in brackets, whatever its prefix: "[OP-01]", "[ST-30]",
+// "[PRB-02]", "[OP-15-EB04]"
+static SET_CODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\[([A-Z]+)-(\d+)").unwrap());
+
 fn extract_set_info(card_sets: &str) -> SetInfo {
-    // Try to find a pattern like "OP-01", "ST-01", etc.
-    let set_pattern = regex::Regex::new(r"\[((?:OP|ST|PRB|EB|P)-\d+)\]").unwrap();
-    
-    if let Some(captures) = set_pattern.captures(card_sets) {
-        let full_id = captures.get(1).unwrap().as_str();
-        let parts: Vec<&str> = full_id.split('-').collect();
-        let set_type = parts[0].to_string();
-        let set_number = parts[1].parse::<i32>().unwrap_or(999); // Default high number for parsing errors
-        
+    if let Some(captures) = SET_CODE.captures(card_sets) {
         SetInfo {
-            set_type,
-            set_number,
+            set_type: captures[1].to_string(),
+            set_number: captures[2].parse::<i32>().unwrap_or(999), // Default high number for parsing errors
         }
     } else {
         // If no pattern found, use a default for alphabetical sorting
@@ -188,6 +192,7 @@ fn compare_set_types(type1: &str, type2: &str) -> Ordering {
             "P" => 2,
             "EB" => 3,
             "PRB" => 4,
+            "PEB" => 5,
             "ZZZ" => 999, // For sets that don't match any pattern
             _ => 500, // For any other prefixes
         }
@@ -195,8 +200,9 @@ fn compare_set_types(type1: &str, type2: &str) -> Ordering {
 
     let p1 = priority(type1);
     let p2 = priority(type2);
-    
-    p1.cmp(&p2)
+
+    // Unlisted prefixes share a priority; keep each one's sets together
+    p1.cmp(&p2).then_with(|| type1.cmp(type2))
 }
 
 // Helper function to split card numbers like "ST01-001" into ("ST01-", 1)
@@ -260,6 +266,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all("input")?;
 
     for source in sources {
+        let mut cards = Vec::new();
+
         for color in source.colors {
             println!("Fetching {} cards...", color);
             
@@ -289,21 +297,41 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let filename = format!("input/cardlist-{}-{}.html", color.to_lowercase(), source.region);
             fs::write(&filename, &html_content)?;
             
-            // Parse the cards
-            let cards = parse_cards(&html_content, source.region, true)?;
-            
-            // Save the output
-            save_output(&cards, source.region)?;
-            
+            cards.extend(parse_cards(&html_content, source.region)?);
+
             // Be nice to the server
             thread::sleep(Duration::from_secs(2));
         }
+
+        check_card_sets_found(&cards, source.region)?;
+        save_output(cards, source.region)?;
     }
 
     Ok(())
 }
 
-fn parse_cards(html_content: &str, base_image_type: &str, merge: bool) -> Result<Vec<Card>, Box<dyn std::error::Error>> {
+// When the site moves or renames the card set block, every card comes back
+// without a set. Stop the run instead of saving that.
+fn check_card_sets_found(cards: &[Card], region: &str) -> Result<(), Box<dyn std::error::Error>> {
+    if cards.is_empty() {
+        return Err(format!("No {} cards found; the card list page has probably changed", region).into());
+    }
+
+    let missing = cards.iter().filter(|card| card.card_sets.is_empty()).count();
+    if missing * 20 > cards.len() {
+        return Err(format!(
+            "{} of {} {} cards have no card set; the card list page has probably changed",
+            missing,
+            cards.len(),
+            region
+        )
+        .into());
+    }
+
+    Ok(())
+}
+
+fn parse_cards(html_content: &str, base_image_type: &str) -> Result<Vec<Card>, Box<dyn std::error::Error>> {
     let document = Html::parse_document(html_content);
     let modal_col_selector = Selector::parse("dl.modalCol").unwrap();
     
@@ -314,28 +342,11 @@ fn parse_cards(html_content: &str, base_image_type: &str, merge: bool) -> Result
     };
 
     let base_image_url = format!("https://{}onepiece-cardgame.com/images/cardlist/card/", base_image_type);
-    
-    let mut cards = if merge {
-        load_existing_cards()?
-    } else {
-        Vec::new()
-    };
-    
-    for element in document.select(&modal_col_selector) {
-        let card = parse_single_card(&element, &base_image_url)?;
-        
-        if merge {
-            if let Some(existing_idx) = find_existing_card(&cards, &card) {
-                cards[existing_idx] = card;
-            } else {
-                cards.push(card);
-            }
-        } else {
-            cards.push(card);
-        }
-    }
-    
-    Ok(cards)
+
+    document
+        .select(&modal_col_selector)
+        .map(|element| parse_single_card(&element, &base_image_url))
+        .collect()
 }
 
 fn parse_single_card(element: &ElementRef, base_image_url: &str) -> Result<Card, Box<dyn std::error::Error>> {
@@ -403,7 +414,7 @@ fn parse_single_card(element: &ElementRef, base_image_url: &str) -> Result<Card,
     let colors = parse_colors(&back_col)?;
     let types = parse_types(&back_col)?;
     let (effects, card_effects) = parse_effects(&back_col)?;
-    let card_sets = parse_card_sets(&back_col)?;
+    let card_sets = parse_card_sets(element)?;
     
     let is_alternate_art = image_url.contains(&format!("{}_", card_number)) && 
         !card_sets.contains("Included in");
@@ -572,14 +583,30 @@ fn parse_effects(element: &ElementRef) -> Result<(String, Vec<String>), Box<dyn 
     Ok((effects, card_effects))
 }
 
+// "[OP15-EB04]" -> "[OP-15-EB04]", for any set prefix
+static SET_CODE_WITHOUT_DASH: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\[([A-Z]+)(\d)").unwrap());
+// "-ROMANCE DAWN-[OP-01]" -> "-ROMANCE DAWN- [OP-01]"
+static SET_CODE_WITHOUT_SPACE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"-\[([A-Z])").unwrap());
+
+// Takes the card's whole entry, not just .backCol: the site has moved this
+// block out of .backCol and renamed its heading ("Card Set(s)" became
+// "Information Obtained"), and added product links inside it. Only the
+// block's own text is the set, so none of that matters.
 fn parse_card_sets(element: &ElementRef) -> Result<String, Box<dyn std::error::Error>> {
     let set_selector = Selector::parse(".getInfo").unwrap();
     let mut card_sets = String::new();
-    
+
     if let Some(set_element) = element.select(&set_selector).next() {
-        card_sets = set_element.inner_html()
-            .replace("<h3>Card Set(s)</h3>", "");
-            
+        card_sets = set_element
+            .children()
+            .filter_map(|child| child.value().as_text())
+            .map(|text| text.trim())
+            .filter(|text| !text.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+
         // Handle special cases
         if card_sets == "OP-05" {
             card_sets = "[OP05] -AWAKENING OF THE NEW ERA- [OP05]".to_string();
@@ -599,20 +626,16 @@ fn parse_card_sets(element: &ElementRef) -> Result<String, Box<dyn std::error::E
             _ => card_sets,
         };
         
-        // Fix various formatting issues
-        card_sets = card_sets
-            .replace("[OP", "[OP-")
-            .replace("[OP--", "[OP-")
-            .replace("[EB", "[EB-")
-            .replace("[EB--", "[EB-")
-            .replace("[ST", "[ST-")
-            .replace("[ST--", "[ST-")
-            .replace("-[OP", "- [OP")
-            .replace("-[EB", "- [EB")
-            .replace("-[ST", "- [ST");
+        card_sets = SET_CODE_WITHOUT_DASH
+            .replace_all(&card_sets, "[${1}-${2}")
+            .into_owned();
+        card_sets = SET_CODE_WITHOUT_SPACE
+            .replace_all(&card_sets, "- [${1}")
+            .into_owned();
     }
-    
-    Ok(decode_html_entities(&card_sets).into_owned())
+
+    // Text nodes are already entity-decoded
+    Ok(card_sets)
 }
 
 fn parse_rarity(text: &str) -> Result<Rarity, Box<dyn std::error::Error>> {
@@ -626,7 +649,10 @@ fn parse_rarity(text: &str) -> Result<Rarity, Box<dyn std::error::Error>> {
         "SEC" => Rarity::SecretRare,
         "P" => Rarity::Promo,
         "TR" => Rarity::TreasureRare,
-        _ => return Err(format!("Unknown rarity: {}", text).into()),
+        other => {
+            eprintln!("Unknown rarity {:?}, saved as is", other);
+            Rarity::Other(other.to_string())
+        }
     })
 }
 
@@ -636,46 +662,67 @@ fn parse_card_type(text: &str) -> Result<CardType, Box<dyn std::error::Error>> {
         "STAGE" => CardType::STAGE,
         "EVENT" => CardType::EVENT,
         "CHARACTER" => CardType::CHARACTER,
-        _ => return Err(format!("Unknown card type: {}", text).into()),
+        other => {
+            eprintln!("Unknown card type {:?}, saved as is", other);
+            CardType::Other(other.to_string())
+        }
     })
 }
 
-fn find_existing_card(cards: &[Card], new_card: &Card) -> Option<usize> {
-    cards.iter()
-        .position(|card| 
-            card.image_name == new_card.image_name && 
-            // card.card_number == new_card.card_number && 
-            card.card_sets == new_card.card_sets
-        )
-}
+// Merges this run's cards into the saved ones.
+//
+// Every image the site lists replaces all saved entries for that image. A
+// card whose set name the site rewords is updated in place rather than saved
+// a second time, and duplicates left by an earlier run are cleared. An image
+// can legitimately be listed under two products, so a run keeps one entry per
+// image and set. Saved cards the site no longer lists are kept.
+fn merge_cards(saved_cards: Vec<Card>, live_cards: Vec<Card>) -> Vec<Card> {
+    let mut live_by_image: HashMap<String, Vec<Card>> = HashMap::new();
+    let mut image_order = Vec::new();
 
-fn load_existing_cards() -> Result<Vec<Card>, Box<dyn std::error::Error>> {
-    if let Ok(content) = fs::read_to_string("../json/cards.json") {
-        Ok(serde_json::from_str(&content)?)
-    } else {
-        Ok(Vec::new())
+    for card in live_cards {
+        let group = live_by_image.entry(card.image_name.clone()).or_insert_with(|| {
+            image_order.push(card.image_name.clone());
+            Vec::new()
+        });
+        // Multicolour cards are listed on the page for each of their colours
+        match group.iter_mut().find(|listed| listed.card_sets == card.card_sets) {
+            Some(listed) => *listed = card,
+            None => group.push(card),
+        }
     }
+
+    let mut cards = Vec::new();
+
+    // Update cards in their saved position, so cards that sort equally keep
+    // their order
+    for card in saved_cards {
+        let Some(group) = live_by_image.get_mut(&card.image_name) else {
+            // The site no longer lists this image
+            cards.push(card);
+            continue;
+        };
+        // A saved entry the site no longer lists under this set is dropped
+        if let Some(index) = group.iter().position(|listed| listed.card_sets == card.card_sets) {
+            cards.push(group.remove(index));
+        }
+    }
+
+    // New images and sets, in the order the site lists them
+    for image_name in image_order {
+        cards.extend(live_by_image.remove(&image_name).unwrap_or_default());
+    }
+
+    cards.sort();
+    cards
 }
 
-fn save_output(new_cards: &[Card], region: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn save_output(cards: Vec<Card>, region: &str) -> Result<(), Box<dyn std::error::Error>> {
     // Create output directory if it doesn't exist
     let output_dir = format!("../json/{}", region);
     fs::create_dir_all(&output_dir)?;
 
-    // Load existing cards
-    let mut existing_cards = load_existing_cards_from_output(&output_dir)?;
-
-    // Merge new cards with existing cards
-    for new_card in new_cards {
-        if let Some(existing_idx) = find_existing_card(&existing_cards, new_card) {
-            existing_cards[existing_idx] = new_card.clone();
-        } else {
-            existing_cards.push(new_card.clone());
-        }
-    }
-
-    // Sort the cards
-    existing_cards.sort();
+    let existing_cards = merge_cards(load_existing_cards_from_output(&output_dir)?, cards);
 
     // Save full cards data
     fs::write(
@@ -799,5 +846,161 @@ impl Effect {
             Effect::WhenAttacking => "[When Attacking]".to_string(),
             Effect::YourTurn => "[Your Turn]".to_string(),
         }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn card(image_name: &str, card_sets: &str) -> Card {
+        Card {
+            card_name: "Test".to_string(),
+            card_number: image_name.split('_').next().unwrap().to_string(),
+            rarity: Rarity::Common,
+            is_alternate_art: image_name.contains('_'),
+            card_type: CardType::CHARACTER,
+            image_url: String::new(),
+            life: "-".to_string(),
+            cost: "1".to_string(),
+            attributes: vec![],
+            power: "1000".to_string(),
+            counter: "-".to_string(),
+            block_icon: "1".to_string(),
+            colors: vec![Color::Red],
+            types: vec![],
+            effects: None,
+            card_effects: vec![],
+            card_sets: card_sets.to_string(),
+            image_name: image_name.to_string(),
+        }
+    }
+
+    fn sets_from(html: &str) -> String {
+        let document = Html::parse_document(html);
+        let selector = Selector::parse("dl.modalCol").unwrap();
+        let element = document.select(&selector).next().unwrap();
+        parse_card_sets(&element).unwrap()
+    }
+
+    fn keys(cards: &[Card]) -> Vec<(&str, &str)> {
+        cards.iter().map(|c| (c.image_name.as_str(), c.card_sets.as_str())).collect()
+    }
+
+    #[test]
+    fn reads_card_sets_inside_back_col() {
+        let html = r#"<dl class="modalCol"><dd><div class="backCol">
+            <div class="getInfo"><h3>Card Set(s)</h3>-ROMANCE DAWN- [OP01]</div>
+        </div></dd></dl>"#;
+        assert_eq!(sets_from(html), "-ROMANCE DAWN- [OP-01]");
+    }
+
+    #[test]
+    fn reads_card_sets_after_back_col_with_product_links() {
+        let html = r#"<dl class="modalCol"><dd><div class="backCol"></div>
+            <div class="getInfo"><h3>Information Obtained</h3>-Zoro &amp; Sanji- [ST-12]
+                <div class="getInfoBtnCol"><a href="./?series=1">CARDS</a></div>
+            </div></dd></dl>"#;
+        assert_eq!(sets_from(html), "-Zoro & Sanji- [ST-12]");
+    }
+
+    #[test]
+    fn normalizes_set_codes_for_any_prefix() {
+        let html = |sets: &str| format!(
+            r#"<dl class="modalCol"><div class="getInfo"><h3>x</h3>{}</div></dl>"#,
+            sets
+        );
+        assert_eq!(sets_from(&html("-KAMI- [OP15-EB04]")), "-KAMI- [OP-15-EB04]");
+        assert_eq!(sets_from(&html("-NEW-[PEB01]")), "-NEW- [PEB-01]");
+        assert_eq!(sets_from(&html("-NEW- [PEB-01]")), "-NEW- [PEB-01]");
+        assert_eq!(sets_from(&html("Promotion Pack 2026")), "Promotion Pack 2026");
+    }
+
+    #[test]
+    fn sorts_sets_of_any_prefix_by_code() {
+        let info = extract_set_info("-KAMI- [OP-15-EB04]");
+        assert_eq!((info.set_type.as_str(), info.set_number), ("OP", 15));
+        let info = extract_set_info("-NEW- [PEB-01]");
+        assert_eq!((info.set_type.as_str(), info.set_number), ("PEB", 1));
+
+        let mut cards = vec![
+            card("SD01-001", "Set Sail Deck Set [SD-01]"),
+            card("PEB01-001", "-NEW- [PEB-01]"),
+            card("GC01-001", "GIFT COLLECTION 2023 [GC-01]"),
+            card("OP15-001", "-KAMI- [OP-15-EB04]"),
+            card("OP01-001", "-ROMANCE DAWN- [OP-01]"),
+            card("GC01-002", "GIFT COLLECTION 2023 [GC-01]"),
+        ];
+        cards.sort();
+        let order: Vec<&str> = cards.iter().map(|c| c.image_name.as_str()).collect();
+        assert_eq!(
+            order,
+            ["OP01-001", "OP15-001", "PEB01-001", "GC01-001", "GC01-002", "SD01-001"]
+        );
+    }
+
+    #[test]
+    fn merge_replaces_cards_saved_without_a_set() {
+        let saved = vec![
+            card("OP01-001", "-ROMANCE DAWN- [OP-01]"),
+            card("OP01-002", "-ROMANCE DAWN- [OP-01]"),
+            card("OP01-001", ""),
+            card("OP01-002", ""),
+        ];
+        let live = vec![
+            card("OP01-001", "-ROMANCE DAWN- [OP-01]"),
+            card("OP01-002", "-ROMANCE DAWN- [OP-01]"),
+        ];
+        assert_eq!(
+            keys(&merge_cards(saved, live)),
+            [("OP01-001", "-ROMANCE DAWN- [OP-01]"), ("OP01-002", "-ROMANCE DAWN- [OP-01]")]
+        );
+    }
+
+    #[test]
+    fn merge_follows_the_sites_set_listing_for_each_image() {
+        let saved = vec![
+            card("OP09-078_r1", "-PURPLE/BLACK Monkey.D.Luffy- [ST-26]"),
+            card("OP09-078_r1", "-ONE PIECE CARD THE BEST vol.2- [PRB-02]"),
+            card("OP02-001", "-PARAMOUNT WAR- [OP-02]"),
+        ];
+        let live = vec![
+            // Listed on two colour pages
+            card("OP09-078_r1", "-ONE PIECE CARD THE BEST vol.2- [PRB-02]"),
+            card("OP09-078_r1", "-ONE PIECE CARD THE BEST vol.2- [PRB-02]"),
+            // Listed under two products
+            card("P-029_r1", "-Green Uta- [ST-16]"),
+            card("P-029_r1", "-ONE PIECE CARD THE BEST- [PRB-01]"),
+        ];
+        assert_eq!(
+            keys(&merge_cards(saved, live)),
+            [
+                // Not on the site any more: kept
+                ("OP02-001", "-PARAMOUNT WAR- [OP-02]"),
+                ("P-029_r1", "-Green Uta- [ST-16]"),
+                ("P-029_r1", "-ONE PIECE CARD THE BEST- [PRB-01]"),
+                ("OP09-078_r1", "-ONE PIECE CARD THE BEST vol.2- [PRB-02]"),
+            ]
+        );
+    }
+
+    #[test]
+    fn refuses_a_card_list_where_most_cards_have_no_set() {
+        let mut cards: Vec<Card> = (1..=20).map(|n| card(&format!("OP01-{:03}", n), "")).collect();
+        assert!(check_card_sets_found(&cards, "en").is_err());
+
+        for card in cards.iter_mut().skip(1) {
+            card.card_sets = "-ROMANCE DAWN- [OP-01]".to_string();
+        }
+        assert!(check_card_sets_found(&cards, "en").is_ok());
+        assert!(check_card_sets_found(&[], "en").is_err());
+    }
+
+    #[test]
+    fn keeps_unknown_rarities_and_types_as_written() {
+        assert_eq!(parse_rarity("SP").unwrap(), Rarity::Other("SP".to_string()));
+        assert_eq!(parse_card_type("Don").unwrap(), CardType::Other("DON".to_string()));
+        assert_eq!(serde_json::to_string(&Rarity::Other("SP".to_string())).unwrap(), "\"SP\"");
+        assert_eq!(serde_json::from_str::<Rarity>("\"SEC\"").unwrap(), Rarity::SecretRare);
+        assert_eq!(serde_json::from_str::<Rarity>("\"SP\"").unwrap(), Rarity::Other("SP".to_string()));
     }
 }
