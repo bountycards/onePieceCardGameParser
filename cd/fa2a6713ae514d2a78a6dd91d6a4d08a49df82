@@ -1,0 +1,21 @@
+json/jp/cards.json
+  s_9b62477097b36d::t_adb1430cda6b74 74904-74905
+parser/src/main.rs
+  s_9b62477097b36d::t_6f597c58a5b7fd 307-308,320-331,1090-1118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cdfa2a6713ae514d2a78a6dd91d6a4d08a49df82",
+  "prompts": {},
+  "sessions": {
+    "s_9b62477097b36d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "886952e2-b575-4ba3-9b07-9a5e928f036f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "adamjsturge <adamjsturge@gmail.com>"
+    }
+  }
+}
