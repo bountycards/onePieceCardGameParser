@@ -12,34 +12,26 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      changes_detected: ${{ steps.git-check.outputs.changes }}
+      pr_operation: ${{ steps.cpr.outputs.pull-request-operation }}
     steps:
+      # Always start from main, so the run uses the latest parser and the PR
+      # holds everything the site lists that main doesn't have yet. The action
+      # below rewrites auto-update on top of main each time.
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: "auto-update"
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
         with:
-          toolchain: stable
+          workspaces: parser
 
       - name: Configure Git
         run: |
           git config --global user.name 'GitHub Action'
           git config --global user.email 'action@github.com'
-
-      # - name: Create or checkout auto-update branch
-      #   run: |
-      #     git fetch origin
-      #     if git show-ref --verify --quiet refs/heads/auto-update; then
-      #       git checkout auto-update
-      #       git pull origin auto-update
-      #     else
-      #       git checkout -b auto-update
-      #     fi
 
       - name: Run Cargo
         run: |
@@ -52,7 +44,9 @@ jobs:
           git add .
           git diff --staged --quiet || echo "changes=true" >> $GITHUB_OUTPUT
 
-      - name: Update version and commit changes
+      # One above main's version, so repeat runs before the PR is merged give
+      # the same version and only differ when the cards do
+      - name: Update version
         if: steps.git-check.outputs.changes == 'true'
         run: |
           current_version=$(jq -r '.version' json/package.json)
@@ -60,16 +54,8 @@ jobs:
           jq --arg new_version "$new_version" '.version = $new_version' json/package.json > tmp.$$.json && mv tmp.$$.json json/package.json
           git add json/package.json
 
-      # - name: Shoutrrr
-      #   if: steps.git-check.outputs.changes == 'true'
-      #   uses: containrrr/shoutrrr-action@v1
-      #   continue-on-error: true
-      #   with:
-      #     url: ${{ secrets.SHOUTRRR_URL }}
-      #     title: New Cards were found
-      #     message: New cards were found in the JSON files. Please review and merge the PR. https://github.com/bountycards/onePieceCardGameParser/pull/new/auto-update
-
       - name: Create Pull Request
+        id: cpr
         if: steps.git-check.outputs.changes == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
@@ -85,10 +71,15 @@ jobs:
           delete-branch: false
           assignees: adamjsturge
 
+  # Only when the PR got new changes, not on every run while it waits
   nightly:
     needs: [run-cargo]
-    if: needs.run-cargo.outputs.changes_detected == 'true'
+    if: >-
+      needs.run-cargo.outputs.pr_operation == 'created' ||
+      needs.run-cargo.outputs.pr_operation == 'updated'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
       - name: Trigger nightly publish
         run: |

@@ -15,6 +15,7 @@ Trying to get it on to a static API. There is still a lot I want to do but it's 
 
 ## To Do
 
-- [ ] Make Feature/Unit Tests
+- [x] Unit tests for the parser (run on every PR)
+- [ ] Feature tests against saved card list pages
 - [?] Better handle unknowns for when things get added
 - [ ] Renovate for package dependency
