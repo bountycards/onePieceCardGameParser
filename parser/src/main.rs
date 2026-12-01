@@ -304,6 +304,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             tokio::time::sleep(Duration::from_secs(2)).await;
         }
 
+        fix_site_errors(&mut cards, source.region);
+
         if let Some(fallback_image_base) = source.fallback_image_base {
             use_fallback_images(&client, &mut cards, &saved_cards, fallback_image_base).await?;
         }
@@ -313,6 +315,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     Ok(())
+}
+
+// Mistakes on the card list pages, corrected here until the site fixes them.
+// Each one only applies while the site still shows the wrong values.
+fn fix_site_errors(cards: &mut [Card], region: &str) {
+    for card in cards {
+        // The site shows this variant's 12000 power as its counter
+        if region == "jp" && card.image_name == "OP17-062_p3" && card.power == "-" && card.counter == "12000" {
+            card.power = "12000".to_string();
+            card.counter = "-".to_string();
+        }
+    }
 }
 
 // Checks each image new to the saved cards once, and points the cards whose
@@ -1071,6 +1085,35 @@ mod tests {
                 "https://onepiece-cardgame.com/images/cardlist/card/OP12-001.png",
             ]
         );
+    }
+
+    #[test]
+    fn fixes_the_site_errors_only_where_the_site_is_still_wrong() {
+        let with_stats = |image_name: &str, power: &str, counter: &str| {
+            let mut card = card(image_name, "BOOSTER PACK -The World's Strongest Warriors- [OP-17]");
+            card.power = power.to_string();
+            card.counter = counter.to_string();
+            card
+        };
+        let stats = |cards: &[Card]| -> Vec<(String, String)> {
+            cards.iter().map(|c| (c.power.clone(), c.counter.clone())).collect()
+        };
+
+        let mut cards = vec![with_stats("OP17-062_p3", "-", "12000"), with_stats("OP17-062_p2", "-", "12000")];
+        fix_site_errors(&mut cards, "jp");
+        assert_eq!(
+            stats(&cards),
+            [("12000".to_string(), "-".to_string()), ("-".to_string(), "12000".to_string())]
+        );
+
+        // Once the site changes the card, its values are left alone
+        let mut cards = vec![with_stats("OP17-062_p3", "13000", "-")];
+        fix_site_errors(&mut cards, "jp");
+        assert_eq!(stats(&cards), [("13000".to_string(), "-".to_string())]);
+
+        let mut cards = vec![with_stats("OP17-062_p3", "-", "12000")];
+        fix_site_errors(&mut cards, "en");
+        assert_eq!(stats(&cards), [("-".to_string(), "12000".to_string())]);
     }
 
     #[test]

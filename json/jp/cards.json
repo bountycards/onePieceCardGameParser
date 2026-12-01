@@ -74901,8 +74901,8 @@
     "attributes": [
       "Strike"
     ],
-    "power": "-",
-    "counter": "12000",
+    "power": "12000",
+    "counter": "-",
     "block_icon": "X",
     "colors": [
       "Purple"
