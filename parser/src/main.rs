@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use scraper::{Html, Selector, ElementRef};
-use std::{fs, collections::{HashMap, HashSet}, sync::LazyLock, thread, time::Duration, cmp::Ordering};
+use std::{fs, collections::{HashMap, HashSet}, sync::LazyLock, time::Duration, cmp::Ordering};
 use reqwest::Client;
 use regex::Regex;
 use serde_json::json;
@@ -52,47 +52,34 @@ enum Color {
     Purple,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-enum Effect {
-    #[serde(rename = "[Activate: Main]")]
-    ActivateMain,
-    #[serde(rename = "[Banish]")]
-    Banish,
-    #[serde(rename = "[Blocker]")]
-    Blocker,
-    #[serde(rename = "[Counter]")]
-    Counter,
-    #[serde(rename = "[DON!! x1]")]
-    DonX1,
-    #[serde(rename = "[DON!! x2]")]
-    DonX2,
-    #[serde(rename = "[Double Attack]")]
-    DoubleAttack,
-    #[serde(rename = "[End of Your Turn]")]
-    EndOfYourTurn,
-    #[serde(rename = "[Main]")]
-    Main,
-    #[serde(rename = "[On Block]")]
-    OnBlock,
-    #[serde(rename = "[On K.O.]")]
-    OnKO,
-    #[serde(rename = "[On Play]")]
-    OnPlay,
-    #[serde(rename = "[On Your Opponent's Attack]")]
-    OnOpponentsAttack,
-    #[serde(rename = "[Once Per Turn]")]
-    OncePerTurn,
-    #[serde(rename = "[Opponent's Turn]")]
-    OpponentsTurn,
-    #[serde(rename = "[Rush]")]
-    Rush,
-    #[serde(rename = "[Trigger]")]
-    Trigger,
-    #[serde(rename = "[When Attacking]")]
-    WhenAttacking,
-    #[serde(rename = "[Your Turn]")]
-    YourTurn,
-}
+// Keywords listed in card_effects when the effect text contains them
+const EFFECT_KEYWORDS: &[&str] = &[
+    "[Activate: Main]",
+    "[Banish]",
+    "[Blocker]",
+    "[Counter]",
+    "[DON!! x1]",
+    "[DON!! x2]",
+    "[DON!! x3]",
+    "[Double Attack]",
+    "[End of Your Turn]",
+    "[Main]",
+    "[On Block]",
+    "[On K.O.]",
+    "[On Play]",
+    "[On Your Opponent's Attack]",
+    "[Once Per Turn]",
+    "[Opponent's Turn]",
+    "[Rush]",
+    "[Rush: Character]",
+    "[Trigger]",
+    "[Unblockable]",
+    "[When Attacking]",
+    "[Your Turn]",
+];
+
+// Card attributes, which effect text names in angle brackets: "<Slash>"
+const ATTRIBUTES: &[&str] = &["Slash", "Strike", "Ranged", "Special", "Wisdom"];
 
 #[derive(Debug, Serialize, Deserialize, Clone, Eq)]
 struct Card {
@@ -245,7 +232,12 @@ struct CardSource {
     url: String,
     colors: Vec<&'static str>,
     region: &'static str,
+    image_base: &'static str,
+    // Used for images the main image host doesn't have
+    fallback_image_base: Option<&'static str>,
 }
+
+const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:122.0) Gecko/20100101 Firefox/122.0";
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -254,11 +246,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             url: "https://en.onepiece-cardgame.com/cardlist/".to_string(),
             colors: vec!["Red", "Green", "Blue", "Purple", "Black", "Yellow"],
             region: "en",
+            image_base: "https://en.onepiece-cardgame.com/images/cardlist/card/",
+            fallback_image_base: None,
         },
         CardSource {
             url: "https://asia-en.onepiece-cardgame.com/cardlist/".to_string(),
             colors: vec!["Red", "Green", "Blue", "Purple", "Black", "Yellow"],
             region: "jp",
+            // Japanese art, from the Japanese site
+            image_base: "https://onepiece-cardgame.com/images/cardlist/card/",
+            // Some cards listed here have no image on the Japanese site
+            fallback_image_base: Some("https://asia-en.onepiece-cardgame.com/images/cardlist/card/"),
         },
     ];
 
@@ -266,6 +264,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all("input")?;
 
     for source in sources {
+        let output_dir = format!("../json/{}", source.region);
+        let saved_cards = load_existing_cards_from_output(&output_dir)?;
         let mut cards = Vec::new();
 
         for color in source.colors {
@@ -280,7 +280,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let response = client
                 .post(&source.url)
                 .form(&form_data)
-                .header("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:122.0) Gecko/20100101 Firefox/122.0")
+                .header("User-Agent", USER_AGENT)
                 .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
                 .header("Accept-Language", "en-GB,en;q=0.9")
                 .header("Accept-Encoding", "gzip, deflate, br")
@@ -289,7 +289,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .header("Connection", "keep-alive")
                 .header("Upgrade-Insecure-Requests", "1")
                 .send()
-                .await?;
+                .await?
+                .error_for_status()?;
 
             let html_content = response.text().await?;
             
@@ -297,17 +298,78 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let filename = format!("input/cardlist-{}-{}.html", color.to_lowercase(), source.region);
             fs::write(&filename, &html_content)?;
             
-            cards.extend(parse_cards(&html_content, source.region)?);
+            cards.extend(parse_cards(&html_content, source.image_base)?);
 
             // Be nice to the server
-            thread::sleep(Duration::from_secs(2));
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+
+        if let Some(fallback_image_base) = source.fallback_image_base {
+            use_fallback_images(&client, &mut cards, &saved_cards, fallback_image_base).await?;
         }
 
         check_card_sets_found(&cards, source.region)?;
-        save_output(cards, source.region)?;
+        save_output(&output_dir, merge_cards(saved_cards, cards))?;
     }
 
     Ok(())
+}
+
+// Checks each image new to the saved cards once, and points the cards whose
+// image is missing at the fallback host. Saved images keep the host they were
+// saved with, so a normal run makes no requests here.
+async fn use_fallback_images(
+    client: &Client,
+    cards: &mut [Card],
+    saved_cards: &[Card],
+    fallback_image_base: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let saved_images: HashSet<&str> = saved_cards.iter().map(|card| card.image_name.as_str()).collect();
+    let mut checked = HashSet::new();
+    let mut missing = HashSet::new();
+
+    for card in cards.iter() {
+        if saved_images.contains(card.image_name.as_str()) || !checked.insert(card.image_name.clone()) {
+            continue;
+        }
+        if is_image_missing(client, &card.image_url).await? {
+            println!("No image at {}, using {}", card.image_url, fallback_image_base);
+            missing.insert(card.image_name.clone());
+        }
+    }
+
+    apply_fallback_images(cards, saved_cards, &missing, fallback_image_base);
+    Ok(())
+}
+
+fn apply_fallback_images(
+    cards: &mut [Card],
+    saved_cards: &[Card],
+    missing: &HashSet<String>,
+    fallback_image_base: &str,
+) {
+    let saved_with_fallback: HashSet<&str> = saved_cards
+        .iter()
+        .filter(|card| card.image_url.starts_with(fallback_image_base))
+        .map(|card| card.image_name.as_str())
+        .collect();
+
+    for card in cards {
+        if missing.contains(&card.image_name) || saved_with_fallback.contains(card.image_name.as_str()) {
+            card.image_url = format!("{}{}.png", fallback_image_base, card.image_name);
+        }
+    }
+}
+
+// Only a 404 counts as missing. Any other failure stops the run, so an image
+// isn't saved with the wrong host because of a passing error.
+async fn is_image_missing(client: &Client, url: &str) -> Result<bool, Box<dyn std::error::Error>> {
+    let response = client.head(url).header("User-Agent", USER_AGENT).send().await?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(true);
+    }
+    response.error_for_status()?;
+    Ok(false)
 }
 
 // When the site moves or renames the card set block, every card comes back
@@ -331,21 +393,13 @@ fn check_card_sets_found(cards: &[Card], region: &str) -> Result<(), Box<dyn std
     Ok(())
 }
 
-fn parse_cards(html_content: &str, base_image_type: &str) -> Result<Vec<Card>, Box<dyn std::error::Error>> {
+fn parse_cards(html_content: &str, image_base: &str) -> Result<Vec<Card>, Box<dyn std::error::Error>> {
     let document = Html::parse_document(html_content);
     let modal_col_selector = Selector::parse("dl.modalCol").unwrap();
-    
-    let base_image_type = if base_image_type == "jp" {
-        "".to_string()
-    } else {
-        format!("{}.", base_image_type)
-    };
-
-    let base_image_url = format!("https://{}onepiece-cardgame.com/images/cardlist/card/", base_image_type);
 
     document
         .select(&modal_col_selector)
-        .map(|element| parse_single_card(&element, &base_image_url))
+        .map(|element| parse_single_card(&element, image_base))
         .collect()
 }
 
@@ -391,7 +445,7 @@ fn parse_single_card(element: &ElementRef, base_image_url: &str) -> Result<Card,
         .attr("data-src")
         .ok_or("Missing image src")?;
         
-    let image_name = image_src.split('/').last()
+    let image_name = image_src.rsplit('/').next()
         .ok_or("Invalid image URL")?
         .to_string();
         
@@ -558,29 +612,41 @@ fn parse_effects(element: &ElementRef) -> Result<(String, Vec<String>), Box<dyn 
     let mut card_effects = Vec::new();
     
     if let Some(text_element) = element.select(&text_selector).next() {
-        effects = text_element.inner_html()
-            .replace("<h3>Effect</h3>", "")
-            .replace("</slash>", "")
-            .replace("<slash>", "<Slash>");
+        effects = text_element.inner_html().replace("<h3>Effect</h3>", "");
     }
-    
+
     if let Some(trigger_element) = element.select(&trigger_selector).next() {
-        effects.push_str(" ");
+        effects.push(' ');
         effects.push_str(&trigger_element.inner_html().replace("<h3>Trigger</h3>", ""));
     }
-    
-    // Parse card effects from the text
-    for effect in Effect::iter() {
-        if effects.contains(&effect.to_string()) {
-            card_effects.push(effect.to_string());
+
+    let effects = escape_attribute_tags(&effects);
+
+    for keyword in EFFECT_KEYWORDS {
+        if effects.contains(keyword) {
+            card_effects.push(keyword.to_string());
         }
     }
-    
+
     if card_effects.is_empty() {
         card_effects.push("-".to_string());
     }
-    
+
     Ok((effects, card_effects))
+}
+
+// The site sometimes writes an attribute unescaped ("<Slash>"), which the HTML
+// parser reads as an unclosed element. Write it escaped like the rest of the
+// text ("&lt;Slash&gt;").
+fn escape_attribute_tags(html: &str) -> String {
+    let mut html = html.to_string();
+    for attribute in ATTRIBUTES {
+        let tag = attribute.to_lowercase();
+        html = html
+            .replace(&format!("<{}>", tag), &format!("&lt;{}&gt;", attribute))
+            .replace(&format!("</{}>", tag), "");
+    }
+    html
 }
 
 // "[OP15-EB04]" -> "[OP-15-EB04]", for any set prefix
@@ -717,17 +783,14 @@ fn merge_cards(saved_cards: Vec<Card>, live_cards: Vec<Card>) -> Vec<Card> {
     cards
 }
 
-fn save_output(cards: Vec<Card>, region: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn save_output(output_dir: &str, cards: Vec<Card>) -> Result<(), Box<dyn std::error::Error>> {
     // Create output directory if it doesn't exist
-    let output_dir = format!("../json/{}", region);
-    fs::create_dir_all(&output_dir)?;
-
-    let existing_cards = merge_cards(load_existing_cards_from_output(&output_dir)?, cards);
+    fs::create_dir_all(output_dir)?;
 
     // Save full cards data
     fs::write(
         format!("{}/cards.json", output_dir),
-        serde_json::to_string_pretty(&existing_cards)?,
+        serde_json::to_string_pretty(&cards)?,
     )?;
 
     // // Save cards without effects
@@ -745,7 +808,7 @@ fn save_output(cards: Vec<Card>, region: &str) -> Result<(), Box<dyn std::error:
     // )?;
 
     // Generate and save filters
-    let filters = generate_filters(&existing_cards);
+    let filters = generate_filters(&cards);
     fs::write(
         format!("{}/filters.json", output_dir),
         serde_json::to_string_pretty(&filters)?,
@@ -813,41 +876,6 @@ fn sorted_vec<T: Ord>(set: HashSet<T>) -> Vec<T> {
     vec
 }
 
-impl Effect {
-    fn iter() -> impl Iterator<Item = String> {
-        use Effect::*;
-        vec![
-            ActivateMain, Banish, Blocker, Counter, DonX1, DonX2,
-            DoubleAttack, EndOfYourTurn, Main, OnBlock, OnKO, OnPlay,
-            OnOpponentsAttack, OncePerTurn, OpponentsTurn, Rush,
-            Trigger, WhenAttacking, YourTurn
-        ].into_iter().map(|e| e.to_string())
-    }
-    
-    fn to_string(&self) -> String {
-        match self {
-            Effect::ActivateMain => "[Activate: Main]".to_string(),
-            Effect::Banish => "[Banish]".to_string(),
-            Effect::Blocker => "[Blocker]".to_string(),
-            Effect::Counter => "[Counter]".to_string(),
-            Effect::DonX1 => "[DON!! x1]".to_string(),
-            Effect::DonX2 => "[DON!! x2]".to_string(),
-            Effect::DoubleAttack => "[Double Attack]".to_string(),
-            Effect::EndOfYourTurn => "[End of Your Turn]".to_string(),
-            Effect::Main => "[Main]".to_string(),
-            Effect::OnBlock => "[On Block]".to_string(),
-            Effect::OnKO => "[On K.O.]".to_string(),
-            Effect::OnPlay => "[On Play]".to_string(),
-            Effect::OnOpponentsAttack => "[On Your Opponent's Attack]".to_string(),
-            Effect::OncePerTurn => "[Once Per Turn]".to_string(),
-            Effect::OpponentsTurn => "[Opponent's Turn]".to_string(),
-            Effect::Rush => "[Rush]".to_string(),
-            Effect::Trigger => "[Trigger]".to_string(),
-            Effect::WhenAttacking => "[When Attacking]".to_string(),
-            Effect::YourTurn => "[Your Turn]".to_string(),
-        }
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -993,6 +1021,56 @@ mod tests {
         }
         assert!(check_card_sets_found(&cards, "en").is_ok());
         assert!(check_card_sets_found(&[], "en").is_err());
+    }
+
+    #[test]
+    fn reads_effects_with_every_keyword_and_one_attribute_markup() {
+        let html = r#"<dl class="modalCol"><div class="backCol">
+            <div class="text"><h3>Effect</h3>[Rush: Character] Up to 1 of your <Slash> attribute Characters.<br>[Unblockable]</div>
+            <div class="trigger"><h3>Trigger</h3>[DON!! x3] &lt;Wisdom&gt; cards</div>
+        </div></dl>"#;
+        let document = Html::parse_document(html);
+        let selector = Selector::parse("dl.modalCol").unwrap();
+        let element = document.select(&selector).next().unwrap();
+        let (effects, card_effects) = parse_effects(&element).unwrap();
+
+        assert_eq!(
+            effects,
+            "[Rush: Character] Up to 1 of your &lt;Slash&gt; attribute Characters.<br>[Unblockable] [DON!! x3] &lt;Wisdom&gt; cards"
+        );
+        assert_eq!(card_effects, ["[DON!! x3]", "[Rush: Character]", "[Unblockable]"]);
+    }
+
+    #[test]
+    fn uses_the_fallback_image_host_for_missing_and_saved_fallback_images() {
+        let jp = "https://onepiece-cardgame.com/images/cardlist/card/";
+        let asia = "https://asia-en.onepiece-cardgame.com/images/cardlist/card/";
+        let with_url = |image_name: &str, base: &str| {
+            let mut card = card(image_name, "-ROMANCE DAWN- [OP-01]");
+            card.image_url = format!("{}{}.png", base, image_name);
+            card
+        };
+
+        let saved = vec![with_url("OP01-001", jp), with_url("OP01-057_p1", asia)];
+        let mut live = vec![
+            with_url("OP01-001", jp),
+            with_url("OP01-057_p1", jp),
+            with_url("OP12-063_p2", jp),
+            with_url("OP12-001", jp),
+        ];
+        let missing = HashSet::from(["OP12-063_p2".to_string()]);
+        apply_fallback_images(&mut live, &saved, &missing, asia);
+
+        let urls: Vec<&str> = live.iter().map(|c| c.image_url.as_str()).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://onepiece-cardgame.com/images/cardlist/card/OP01-001.png",
+                "https://asia-en.onepiece-cardgame.com/images/cardlist/card/OP01-057_p1.png",
+                "https://asia-en.onepiece-cardgame.com/images/cardlist/card/OP12-063_p2.png",
+                "https://onepiece-cardgame.com/images/cardlist/card/OP12-001.png",
+            ]
+        );
     }
 
     #[test]

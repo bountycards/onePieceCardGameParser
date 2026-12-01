@@ -36,13 +36,15 @@ jobs:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
-      # Update version for nightly builds
+      # Update version for nightly builds. The PR can change several times
+      # before it's merged, so each nightly needs its own version:
+      # 0.2.63-nightly.202611301415
       - name: Update package version for nightly
         if: inputs.nightly == true
         run: |
           cd json
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          NIGHTLY_VERSION="${PACKAGE_VERSION}-nightly"
+          NIGHTLY_VERSION="${PACKAGE_VERSION}-nightly.$(date -u +%Y%m%d%H%M)"
           echo "NIGHTLY_VERSION=${NIGHTLY_VERSION}" >> $GITHUB_ENV
           npm version ${NIGHTLY_VERSION} --no-git-tag-version
 
