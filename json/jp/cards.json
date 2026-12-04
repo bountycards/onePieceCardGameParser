@@ -140901,6 +140901,37 @@
     "image_name": "OP17-044_p1"
   },
   {
+    "card_name": "Shiki",
+    "card_number": "OP17-048",
+    "rarity": "SR",
+    "is_alternate_art": true,
+    "card_type": "CHARACTER",
+    "image_url": "https://onepiece-cardgame.com/images/cardlist/card/OP17-048_p2.png",
+    "life": "-",
+    "cost": "7",
+    "attributes": [
+      "Slash"
+    ],
+    "power": "9000",
+    "counter": "-",
+    "block_icon": "5",
+    "colors": [
+      "Blue"
+    ],
+    "types": [
+      "Rocks Pirates"
+    ],
+    "effects": "[Rush: Character]<br>[When Attacking]/[On Your Opponent's Attack] [Once Per Turn] You may trash 1 card with a type including \"Rocks Pirates\" from your hand: Give up to 1 of your opponent's Characters −3000 power during this turn.",
+    "card_effects": [
+      "[On Your Opponent's Attack]",
+      "[Once Per Turn]",
+      "[Rush: Character]",
+      "[When Attacking]"
+    ],
+    "card_sets": "Top Ranking Prize for Flagship Battle in January 2027",
+    "image_name": "OP17-048_p2"
+  },
+  {
     "card_name": "Miss Buckingham Stussy",
     "card_number": "OP17-054",
     "rarity": "R",
@@ -140957,6 +140988,37 @@
     ],
     "card_sets": "Standard Battle Pack Vol.18",
     "image_name": "OP17-090_p1"
+  },
+  {
+    "card_name": "Saint Shamrock",
+    "card_number": "OP18-119",
+    "rarity": "SEC",
+    "is_alternate_art": true,
+    "card_type": "CHARACTER",
+    "image_url": "https://onepiece-cardgame.com/images/cardlist/card/OP18-119_p3.png",
+    "life": "-",
+    "cost": "8",
+    "attributes": [
+      "Slash"
+    ],
+    "power": "9000",
+    "counter": "-",
+    "block_icon": "5",
+    "colors": [
+      "Black"
+    ],
+    "types": [
+      "Celestial Dragons",
+      "Holy Knights of God"
+    ],
+    "effects": "[On K.O.] You may trash 1 card from your hand: Play this Character card from your trash.<br>[Activate: Main] [Once Per Turn] If this Character was played on this turn, play up to 1 {Holy Knights of God} type Character card with a cost of 6 or less from your trash.",
+    "card_effects": [
+      "[Activate: Main]",
+      "[On K.O.]",
+      "[Once Per Turn]"
+    ],
+    "card_sets": "Winner prize for Flagship Battle in January 2027",
+    "image_name": "OP18-119_p3"
   },
   {
     "card_name": "Monkey.D.Luffy",
@@ -146085,6 +146147,35 @@
     ],
     "card_sets": "Prize for November 2026 Meet-up event",
     "image_name": "P-160"
+  },
+  {
+    "card_name": "Mr.Prince",
+    "card_number": "P-162",
+    "rarity": "P",
+    "is_alternate_art": false,
+    "card_type": "CHARACTER",
+    "image_url": "https://onepiece-cardgame.com/images/cardlist/card/P-162.png",
+    "life": "-",
+    "cost": "1",
+    "attributes": [
+      "Strike"
+    ],
+    "power": "2000",
+    "counter": "2000",
+    "block_icon": "5",
+    "colors": [
+      "Blue"
+    ],
+    "types": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effects": "Also treat this card's name as [Sanji] according to the rules.<br>[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Alabasta} type card, add it to your hand and place the rest at the bottom of your deck in any order. Then, trash 1 card from your hand.",
+    "card_effects": [
+      "[On Play]"
+    ],
+    "card_sets": "Prize for January 2027 Meet-up event",
+    "image_name": "P-162"
   },
   {
     "card_name": "Monkey.D.Luffy",
